@@ -75,6 +75,23 @@ client.register_text_handler(lambda line: print("device:", line))
 Handlers run on the receive thread. A trailing partial line is flushed after about 100 ms
 of silence, and lines that are mostly non-printable bytes are discarded as noise.
 
+### Firmware features and runtime POT code
+
+```python
+from uart_link import (
+  Feature,
+  GetFeaturesRequest,
+  GetRuntimePotCodeRequest,
+  GetSupportedFeaturesRequest,
+  SetFeaturesRequest,
+)
+
+client.send_request(GetSupportedFeaturesRequest())  # answered with SupportedFeaturesResponse
+client.send_request(GetFeaturesRequest())  # answered with FeaturesResponse
+client.send_request(SetFeaturesRequest(Feature.AUTO_RANGING))  # Feature.NONE disables all
+client.send_request(GetRuntimePotCodeRequest())  # answered with RuntimePotCodeResponse
+```
+
 ## Example
 
 Run:
@@ -93,6 +110,12 @@ If your product uses another frame format, create your own class inheriting
 `TrackpadProtocol` and inject it into `UartLinkClient`.
 
 ## Changelog
+
+### 0.6.0
+- Follow protocol spec 0.6.0
+- Add `GetSupportedFeaturesRequest` (0x04), `GetFeaturesRequest` (0x05) and `SetFeaturesRequest` (0x13) with `Feature` flags (Auto-Ranging)
+- Add `SupportedFeaturesResponse` (0x84) and `FeaturesResponse` (0x85)
+- Add `GetRuntimePotCodeRequest` (0x23) and `RuntimePotCodeResponse` (0x91)
 
 ### 0.5.1
 - Add `AdcGain` enum (`GAIN_1` = 0b000 ~ `GAIN_128` = 0b111) matching the firmware `adc_gain_num` codes

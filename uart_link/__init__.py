@@ -22,6 +22,9 @@ from .response import (
     FirmwareVersionResponse,
     CommandNotSupportedResponse,
     UnknownTrackpadResponse,
+    SupportedFeaturesResponse,
+    FeaturesResponse,
+    RuntimePotCodeResponse,
 )
 from .models import TrackpadPacket
 from .protocol import DefaultTrackpadProtocol, TrackpadProtocol
@@ -29,19 +32,23 @@ from .request import (
     DoCalibrationRequest,
     GetAiInferenceTimeRequest,
     GetDeviceIdRequest,
+    GetFeaturesRequest,
     GetFirmwareVersionRequest,
     GetInformationRequest,
+    GetRuntimePotCodeRequest,
+    GetSupportedFeaturesRequest,
     RunRequest,
     SetAdcGainRequest,
+    SetFeaturesRequest,
     SetReportModeRequest,
     SetSamplingTimeRequest,
     StopRequest,
     TrackpadRequest,
 )
 from .transport import SerialTransport
-from .type_ids import AdcGain, ReportMode, TrackpadRequestTypeId, TrackpadResponseTypeId
+from .type_ids import AdcGain, Feature, ReportMode, TrackpadRequestTypeId, TrackpadResponseTypeId
 
-__version__ = "0.5.1"
+__version__ = "0.6.0"
 
 __all__ = [
     "UartLinkClient",
@@ -55,6 +62,14 @@ __all__ = [
     "GetDeviceIdRequest",
     "GetInformationRequest",
     "GetFirmwareVersionRequest",
+    "GetSupportedFeaturesRequest",
+    "GetFeaturesRequest",
+    "SetFeaturesRequest",
+    "Feature",
+    "GetRuntimePotCodeRequest",
+    "SupportedFeaturesResponse",
+    "FeaturesResponse",
+    "RuntimePotCodeResponse",
     "SetSamplingTimeRequest",
     "SetAdcGainRequest",
     "AdcGain",

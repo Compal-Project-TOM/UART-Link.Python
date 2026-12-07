@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from typing import Callable, ClassVar
 
 from .models import TrackpadPacket
-from .type_ids import ReportMode, TrackpadResponseTypeId
+from .type_ids import Feature, ReportMode, TrackpadResponseTypeId
 
 
 @dataclass(slots=True)
@@ -74,6 +74,34 @@ class FirmwareVersionResponse(TrackpadResponse):
             raise ValueError("firmware version payload must be 128 bytes")
         firmware_version = packet.payload.split(b"\x00", 1)[0].decode("ascii", errors="ignore")
         return cls(packet=packet, firmware_version=firmware_version)
+
+
+@dataclass(slots=True)
+class SupportedFeaturesResponse(TrackpadResponse):
+    """
+    Supported features response: which firmware features the device supports
+    """
+    features: Feature
+
+    @classmethod
+    def from_packet(cls, packet: TrackpadPacket) -> "SupportedFeaturesResponse":
+        if len(packet.payload) != 2:
+            raise ValueError("supported features payload must be 2 bytes")
+        return cls(packet=packet, features=Feature(int.from_bytes(packet.payload, "big")))
+
+
+@dataclass(slots=True)
+class FeaturesResponse(TrackpadResponse):
+    """
+    Features response: which firmware features are enabled
+    """
+    features: Feature
+
+    @classmethod
+    def from_packet(cls, packet: TrackpadPacket) -> "FeaturesResponse":
+        if len(packet.payload) != 2:
+            raise ValueError("features payload must be 2 bytes")
+        return cls(packet=packet, features=Feature(int.from_bytes(packet.payload, "big")))
 
 
 @dataclass(slots=True)
@@ -166,6 +194,22 @@ class CalibrationDataResponse(TrackpadResponse):
 
     @classmethod
     def from_packet(cls, packet: TrackpadPacket) -> "CalibrationDataResponse":
+        return cls(packet=packet, sensor_values=_decode_u16_values(packet.payload))
+
+
+@dataclass(slots=True)
+class RuntimePotCodeResponse(TrackpadResponse):
+    """
+    Runtime POT code response: the POT code each sensor is currently using.
+
+    Same format as calibration data. With Auto-Ranging enabled these are the codes after
+    range switching (read while scanning, so rows may come from different frames);
+    otherwise they equal the calibration values.
+    """
+    sensor_values: tuple[int, ...]
+
+    @classmethod
+    def from_packet(cls, packet: TrackpadPacket) -> "RuntimePotCodeResponse":
         return cls(packet=packet, sensor_values=_decode_u16_values(packet.payload))
 
 
@@ -340,7 +384,10 @@ _DEFAULT_RESPONSE_DECODERS: dict[int, TrackpadResponseDecoder] = {
     int(TrackpadResponseTypeId.DEVICE_ID): DeviceIdResponse.from_packet,
     int(TrackpadResponseTypeId.EFFECTIVE_ACTIVE_AREAS): EffectiveActiveAreasResponse.from_packet,
     int(TrackpadResponseTypeId.FIRMWARE_VERSION): FirmwareVersionResponse.from_packet,
+    int(TrackpadResponseTypeId.SUPPORTED_FEATURES): SupportedFeaturesResponse.from_packet,
+    int(TrackpadResponseTypeId.FEATURES): FeaturesResponse.from_packet,
     int(TrackpadResponseTypeId.CALIBRATION_DATA): CalibrationDataResponse.from_packet,
+    int(TrackpadResponseTypeId.RUNTIME_POT_CODE): RuntimePotCodeResponse.from_packet,
     int(TrackpadResponseTypeId.SAMPLING_TIME): SamplingTimeResponse.from_packet,
     int(TrackpadResponseTypeId.ADC_GAIN): AdcGainResponse.from_packet,
     int(TrackpadResponseTypeId.AUTO_GAIN_ATTACK_THD): AutoGainAttackThresholdResponse.from_packet,

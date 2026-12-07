@@ -11,6 +11,12 @@ class TrackpadRequestTypeId(IntEnum):
     GET_FIRMWARE_VERSION = 0x03
     """Get firmware version (payload length: 0 byte)"""
 
+    GET_SUPPORTED_FEATURES = 0x04
+    """Get firmware supported features (payload length: 0 byte)"""
+
+    GET_FEATURES = 0x05
+    """Get firmware features (payload length: 0 byte)"""
+
     SET_SAMPLING_TIME = 0x10
     """Set sampling time (payload length: 4 bytes)"""
 
@@ -20,6 +26,9 @@ class TrackpadRequestTypeId(IntEnum):
     SET_REPORT_MODE = 0x12
     """Set which data to report while running (payload length: 1 byte)"""
 
+    SET_FEATURES = 0x13
+    """Enable / disable firmware features (payload length: 2 bytes)"""
+
     DO_CALIBRATION = 0x20
     """Do calibration (payload length: 0 byte)"""
 
@@ -28,6 +37,9 @@ class TrackpadRequestTypeId(IntEnum):
 
     STOP = 0x22
     """Stop (payload length: 0 byte)"""
+
+    GET_RUNTIME_POT_CODE = 0x23
+    """Get the POT code each sensor is currently using (payload length: 0 byte)"""
 
     GET_AI_INFERENCE_TIME = 0x72
     """Get AI inference time (payload length: 0 byte)"""
@@ -43,8 +55,17 @@ class TrackpadResponseTypeId(IntEnum):
     FIRMWARE_VERSION = 0x83
     """Firmware version (payload length: 128 bytes)"""
 
+    SUPPORTED_FEATURES = 0x84
+    """Firmware features supported by the device (payload length: 2 bytes)"""
+
+    FEATURES = 0x85
+    """Firmware features currently enabled (payload length: 2 bytes)"""
+
     CALIBRATION_DATA = 0x90
     """Calibration data (2 bytes per sensor, max 65530 bytes)"""
+
+    RUNTIME_POT_CODE = 0x91
+    """Runtime POT code (2 bytes per sensor, max 65530 bytes)"""
 
     SAMPLING_TIME = 0xA0
     """Sampling time (payload length: 4 bytes)"""
@@ -90,6 +111,15 @@ class ReportMode(IntFlag):
 
     AI_TOUCH_RESULT = 0x02
     """Report AI Touch Result (0xB1) while running"""
+
+
+class Feature(IntFlag):
+    """Bits of Set Features (0x13), Supported Features (0x84) and Features (0x85)."""
+
+    NONE = 0x0000
+
+    AUTO_RANGING = 0x0001
+    """Auto-Ranging"""
 
 
 class AdcGain(IntEnum):

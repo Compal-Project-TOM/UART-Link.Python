@@ -3,18 +3,22 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .models import TrackpadPacket
-from .type_ids import AdcGain, ReportMode, TrackpadRequestTypeId
+from .type_ids import AdcGain, Feature, ReportMode, TrackpadRequestTypeId
 
 REQUEST_PAYLOAD_LENGTHS: dict[int, int] = {
     int(TrackpadRequestTypeId.GET_DEVICE_ID): 0,
     int(TrackpadRequestTypeId.GET_INFORMATION): 0,
     int(TrackpadRequestTypeId.GET_FIRMWARE_VERSION): 0,
+    int(TrackpadRequestTypeId.GET_SUPPORTED_FEATURES): 0,
+    int(TrackpadRequestTypeId.GET_FEATURES): 0,
     int(TrackpadRequestTypeId.SET_SAMPLING_TIME): 4,
     int(TrackpadRequestTypeId.SET_ADC_GAIN): 3,
     int(TrackpadRequestTypeId.SET_REPORT_MODE): 1,
+    int(TrackpadRequestTypeId.SET_FEATURES): 2,
     int(TrackpadRequestTypeId.DO_CALIBRATION): 0,
     int(TrackpadRequestTypeId.RUN): 0,
     int(TrackpadRequestTypeId.STOP): 0,
+    int(TrackpadRequestTypeId.GET_RUNTIME_POT_CODE): 0,
     int(TrackpadRequestTypeId.GET_AI_INFERENCE_TIME): 0,
 }
 
@@ -56,6 +60,16 @@ class GetInformationRequest(TrackpadRequest):
 class GetFirmwareVersionRequest(TrackpadRequest):
     def __init__(self) -> None:
         super().__init__(type_id=int(TrackpadRequestTypeId.GET_FIRMWARE_VERSION))
+
+
+class GetSupportedFeaturesRequest(TrackpadRequest):
+    def __init__(self) -> None:
+        super().__init__(type_id=int(TrackpadRequestTypeId.GET_SUPPORTED_FEATURES))
+
+
+class GetFeaturesRequest(TrackpadRequest):
+    def __init__(self) -> None:
+        super().__init__(type_id=int(TrackpadRequestTypeId.GET_FEATURES))
 
 
 class SetSamplingTimeRequest(TrackpadRequest):
@@ -103,6 +117,19 @@ class SetReportModeRequest(TrackpadRequest):
         )
 
 
+class SetFeaturesRequest(TrackpadRequest):
+    """開關 Firmware 功能，帶入的 bit 為啟用、其餘停用，例如 Feature.AUTO_RANGING 或 Feature.NONE。"""
+
+    def __init__(self, features: Feature | int) -> None:
+        features_value = int(features)
+        if not (0 <= features_value <= 0xFFFF):
+            raise ValueError(f"features must be in range [0, 65535], got {features_value}")
+        super().__init__(
+            type_id=int(TrackpadRequestTypeId.SET_FEATURES),
+            payload=features_value.to_bytes(2, "big"),
+        )
+
+
 class DoCalibrationRequest(TrackpadRequest):
     def __init__(self) -> None:
         super().__init__(type_id=int(TrackpadRequestTypeId.DO_CALIBRATION))
@@ -116,6 +143,11 @@ class RunRequest(TrackpadRequest):
 class StopRequest(TrackpadRequest):
     def __init__(self) -> None:
         super().__init__(type_id=int(TrackpadRequestTypeId.STOP))
+
+
+class GetRuntimePotCodeRequest(TrackpadRequest):
+    def __init__(self) -> None:
+        super().__init__(type_id=int(TrackpadRequestTypeId.GET_RUNTIME_POT_CODE))
 
 
 class GetAiInferenceTimeRequest(TrackpadRequest):

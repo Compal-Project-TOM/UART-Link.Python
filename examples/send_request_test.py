@@ -12,6 +12,8 @@ from uart_link import (
     GetDeviceIdRequest, GetFirmwareVersionRequest, GetInformationRequest, SetSamplingTimeRequest,
     FirmwareVersionResponse, AdcGainResponse, SamplingTooLongResponse, CommandNotSupportedResponse,
     DoCalibrationRequest, RunRequest, StopRequest, SensorFrameChunkResponse, SetAdcGainRequest, AdcGain,
+    GetSupportedFeaturesRequest, GetFeaturesRequest, SupportedFeaturesResponse, FeaturesResponse,
+    GetRuntimePotCodeRequest, RuntimePotCodeResponse,
 )
 
 
@@ -40,6 +42,12 @@ def main() -> None:
             print("effective_active_areas:", resp.active_area_count)
         if isinstance(resp, FirmwareVersionResponse):
             print("firmware_version:", resp.firmware_version)
+        if isinstance(resp, SupportedFeaturesResponse):
+            print("supported_features:", repr(resp.features))
+        if isinstance(resp, FeaturesResponse):
+            print("features:", repr(resp.features))
+        if isinstance(resp, RuntimePotCodeResponse):
+            print("runtime_pot_code:", resp.sensor_values)
         if isinstance(resp, CalibrationDataResponse):
             print("calibration_data:", resp.sensor_values)
         if isinstance(resp, SamplingTimeResponse):
@@ -67,6 +75,8 @@ def main() -> None:
         client.send_request(GetDeviceIdRequest())
         client.send_request(GetFirmwareVersionRequest())
         client.send_request(GetInformationRequest())
+        client.send_request(GetSupportedFeaturesRequest())
+        client.send_request(GetFeaturesRequest())
         time.sleep(1)
 
         # Modify Sampling Time
@@ -83,6 +93,10 @@ def main() -> None:
         # Start running
         client.send_request(RunRequest())
         time.sleep(5)
+
+        # Read the POT codes in use (differs from calibration data while Auto-Ranging is enabled)
+        client.send_request(GetRuntimePotCodeRequest())
+        time.sleep(0.5)
     except KeyboardInterrupt:
         pass
     finally:
