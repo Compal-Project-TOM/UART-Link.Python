@@ -13,7 +13,7 @@ from uart_link import (
     FirmwareVersionResponse, AdcGainResponse, SamplingTooLongResponse, CommandNotSupportedResponse,
     DoCalibrationRequest, RunRequest, StopRequest, SensorFrameChunkResponse, SetAdcGainRequest, AdcGain,
     GetSupportedFeaturesRequest, GetFeaturesRequest, SupportedFeaturesResponse, FeaturesResponse,
-    GetRuntimePotCodeRequest, RuntimePotCodeResponse,
+    GetRuntimePotCodeRequest, RuntimePotCodeResponse, SensorFrameChunkUvResponse,
 )
 
 
@@ -54,6 +54,8 @@ def main() -> None:
             print("sampling_time_us:", resp.sampling_time_us)
         if isinstance(resp, SensorFrameChunkResponse):
             print("sensor_data:", resp.sensor_values)
+        if isinstance(resp, SensorFrameChunkUvResponse):
+            print("sensor_data_uv:", resp.sensor_values)
         if isinstance(resp, AdcGainResponse):
             print("adc:", resp.adc, "gain:", f"x{resp.gain_multiplier}")
         if isinstance(resp, SamplingTooLongResponse):

@@ -91,6 +91,9 @@ class TrackpadResponseTypeId(IntEnum):
     AI_TOUCH_RESULT = 0xB1
     """AI touch result (payload length: 6 + 7N bytes, N = 0 ~ 5)"""
 
+    SENSOR_FRAME_CHUNK_UV = 0xB2
+    """Sensor frame chunk in uV (4 bytes per sensor, max 65532 bytes), replaces 0xB0 when Feature.HIGH_RES_SENSOR_OUTPUT is on"""
+
     SAMPLING_TOO_LONG = 0xE0
     """Sampling too long (payload length: 0 byte)"""
 
@@ -107,7 +110,7 @@ class ReportMode(IntFlag):
     NONE = 0x00
 
     SENSOR_FRAME_CHUNK = 0x01
-    """Report Sensor Frame Chunk (0xB0) while running"""
+    """Report Sensor Frame Chunk (0xB0, or 0xB2 when Feature.HIGH_RES_SENSOR_OUTPUT is on) while running"""
 
     AI_TOUCH_RESULT = 0x02
     """Report AI Touch Result (0xB1) while running"""
@@ -120,6 +123,9 @@ class Feature(IntFlag):
 
     AUTO_RANGING = 0x0001
     """Auto-Ranging"""
+
+    HIGH_RES_SENSOR_OUTPUT = 0x0002
+    """High-resolution Sensor Output: report Sensor Frame Chunk as 0xB2 (uV) instead of 0xB0"""
 
 
 class AdcGain(IntEnum):

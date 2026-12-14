@@ -18,6 +18,7 @@ from .response import (
     SamplingTimeResponse,
     SamplingTooLongResponse,
     SensorFrameChunkResponse,
+    SensorFrameChunkUvResponse,
     TrackpadResponse,
     FirmwareVersionResponse,
     CommandNotSupportedResponse,
@@ -48,7 +49,7 @@ from .request import (
 from .transport import SerialTransport
 from .type_ids import AdcGain, Feature, ReportMode, TrackpadRequestTypeId, TrackpadResponseTypeId
 
-__version__ = "0.6.0"
+__version__ = "0.7.0"
 
 __all__ = [
     "UartLinkClient",
@@ -91,6 +92,7 @@ __all__ = [
     "AutoGainReleaseDelayFramesResponse",
     "ReportModeResponse",
     "SensorFrameChunkResponse",
+    "SensorFrameChunkUvResponse",
     "AiTouchFinger",
     "AiTouchResultResponse",
     "AiInferenceTimeResponse",

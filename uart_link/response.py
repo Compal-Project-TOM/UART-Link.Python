@@ -226,6 +226,28 @@ class SensorFrameChunkResponse(TrackpadResponse):
 
 
 @dataclass(slots=True)
+class SensorFrameChunkUvResponse(TrackpadResponse):
+    """
+    Sensor Frame Chunk (uV) response, sent instead of Sensor Frame Chunk (0xB0)
+    while Feature.HIGH_RES_SENSOR_OUTPUT is enabled
+    """
+    sensor_values: tuple[int, ...]
+    """Signed values in uV (the 0xB0 value x 1000)"""
+
+    @property
+    def sensor_values_mv(self) -> tuple[float, ...]:
+        """Same values in the unit of 0xB0 (uV / 1000)"""
+        return tuple(value / 1000 for value in self.sensor_values)
+
+    @classmethod
+    def from_packet(cls, packet: TrackpadPacket) -> "SensorFrameChunkUvResponse":
+        payload = packet.payload
+        if len(payload) % 4 != 0:
+            raise ValueError("sensor frame chunk (uV) payload length must be a multiple of 4 bytes")
+        return cls(packet=packet, sensor_values=struct.unpack(f">{len(payload) // 4}i", payload))
+
+
+@dataclass(slots=True)
 class SamplingTooLongResponse(TrackpadResponse):
     """
     Sampling Too Long response
@@ -396,6 +418,7 @@ _DEFAULT_RESPONSE_DECODERS: dict[int, TrackpadResponseDecoder] = {
     int(TrackpadResponseTypeId.REPORT_MODE): ReportModeResponse.from_packet,
     int(TrackpadResponseTypeId.SENSOR_FRAME_CHUNK): SensorFrameChunkResponse.from_packet,
     int(TrackpadResponseTypeId.AI_TOUCH_RESULT): AiTouchResultResponse.from_packet,
+    int(TrackpadResponseTypeId.SENSOR_FRAME_CHUNK_UV): SensorFrameChunkUvResponse.from_packet,
     int(TrackpadResponseTypeId.SAMPLING_TOO_LONG): SamplingTooLongResponse.from_packet,
     int(TrackpadResponseTypeId.COMMAND_NOT_SUPPORTED): CommandNotSupportedResponse.from_packet,
     int(TrackpadResponseTypeId.AI_INFERENCE_TIME): AiInferenceTimeResponse.from_packet,

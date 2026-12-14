@@ -89,6 +89,8 @@ from uart_link import (
 client.send_request(GetSupportedFeaturesRequest())  # answered with SupportedFeaturesResponse
 client.send_request(GetFeaturesRequest())  # answered with FeaturesResponse
 client.send_request(SetFeaturesRequest(Feature.AUTO_RANGING))  # Feature.NONE disables all
+# High-resolution output: Sensor Frame Chunk arrives as SensorFrameChunkUvResponse (0xB2, int32 in uV)
+client.send_request(SetFeaturesRequest(Feature.AUTO_RANGING | Feature.HIGH_RES_SENSOR_OUTPUT))
 client.send_request(GetRuntimePotCodeRequest())  # answered with RuntimePotCodeResponse
 ```
 
@@ -110,6 +112,11 @@ If your product uses another frame format, create your own class inheriting
 `TrackpadProtocol` and inject it into `UartLinkClient`.
 
 ## Changelog
+
+### 0.7.0
+- Follow protocol spec 0.7.0
+- Add `Feature.HIGH_RES_SENSOR_OUTPUT` (Set Features bit 1)
+- Add `SensorFrameChunkUvResponse` (0xB2): signed int32 sensor values in uV, reported instead of 0xB0 while the feature is on
 
 ### 0.6.0
 - Follow protocol spec 0.6.0
